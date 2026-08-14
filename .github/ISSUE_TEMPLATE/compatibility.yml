@@ -1,0 +1,53 @@
+name: Compatibility report
+description: Report an SDK, model, streaming, or tool-calling compatibility issue.
+title: "[Compatibility]: "
+labels:
+  - compatibility
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve the examples. Never paste API keys, tokens, or private request data.
+  - type: input
+    id: sdk
+    attributes:
+      label: SDK or framework
+      description: For example, OpenAI Python, OpenAI Node.js, Dify, LangChain, or n8n.
+      placeholder: OpenAI Python 1.x
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model name
+      description: Use the model name from your account. Do not include credentials.
+    validations:
+      required: true
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature
+      options:
+        - Basic chat completion
+        - Streaming
+        - JSON output
+        - Tool or function calling
+        - Error handling
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened?
+      description: Include a minimal redacted example, expected result, actual result, and error code.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I removed API keys, tokens, personal data, and private request content.
+          required: true
+
