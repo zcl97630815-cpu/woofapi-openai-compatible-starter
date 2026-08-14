@@ -2,6 +2,12 @@
 
 Minimal Python and Node.js examples for testing an OpenAI-compatible endpoint, plus a small workflow-cost calculator.
 
+## Live workflow-cost calculator
+
+Use the free browser tool: https://zcl97630815-cpu.github.io/woofapi-openai-compatible-starter/
+
+It calculates success rate, retry load, cost per successful workflow, monthly forecast, and an optional same-benchmark route comparison. All calculations run locally in the browser.
+
 ## Why this repository exists
 
 A successful test prompt proves connectivity, not production readiness. Before moving a Dify, RAG, or AI-agent workflow, test:
@@ -78,4 +84,3 @@ This starter is maintained for WoofAPI users and examples.
 ## License
 
 MIT
-

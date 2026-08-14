@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dff3ff">
+  <meta name="description" content="Calculate AI cost per successful workflow, success rate, retry load, and monthly forecast from your own benchmark data.">
+  <meta property="og:title" content="AI Workflow Cost Calculator — WoofAPI">
+  <meta property="og:description" content="Benchmark routes with real workflow data—not headline token prices.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zcl97630815-cpu.github.io/woofapi-openai-compatible-starter/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>AI Workflow Cost Calculator — WoofAPI</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7fbfd;
+      --blue-0: #eef9ff;
+      --blue-1: #dff3ff;
+      --blue-2: #b8e5ff;
+      --blue-5: #1479b8;
+      --blue-8: #093c5e;
+      --ink: #10202a;
+      --muted: #547080;
+      --line: #9bc9df;
+      --orange: #ff642b;
+      --lime: #d7f94a;
+      --white: #ffffff;
+      --shadow: 0 22px 70px rgba(9, 60, 94, 0.14);
+      --display: "Bodoni 72", "Bodoni MT", "Iowan Old Style", Georgia, serif;
+      --body: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(20, 121, 184, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 121, 184, 0.055) 1px, transparent 1px),
+        var(--paper);
+      background-size: 28px 28px;
+      font-family: var(--body);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(184, 229, 255, 0.7), transparent 30%),
+        radial-gradient(circle at 88% 92%, rgba(215, 249, 74, 0.18), transparent 24%);
+      z-index: -1;
+    }
+
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .skip-link {
+      position: fixed;
+      left: 16px;
+      top: -80px;
+      z-index: 100;
+      padding: 10px 14px;
+      background: var(--ink);
+      color: var(--white);
+      transition: top 160ms ease;
+    }
+    .skip-link:focus { top: 16px; }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 26px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border: 1px solid var(--line);
+      background: rgba(247, 251, 253, 0.86);
+      backdrop-filter: blur(12px);
+      padding: 11px 14px 11px 12px;
+      box-shadow: 6px 6px 0 var(--blue-2);
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      background: var(--blue-8);
+      color: var(--white);
+      border-radius: 48% 48% 42% 42%;
+      font-family: var(--display);
+      font-size: 20px;
+      transform: rotate(-4deg);
+      position: relative;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      width: 12px;
+      height: 15px;
+      background: var(--blue-8);
+      border-radius: 8px 8px 2px 2px;
+      z-index: -1;
+    }
+    .brand-mark::before { left: 2px; transform: rotate(-25deg); }
+    .brand-mark::after { right: 2px; transform: rotate(25deg); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-link,
+    .primary-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 13px;
+      border: 1px solid var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 13px;
+      transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+    }
+    .mini-link { background: var(--white); }
+    .primary-link { background: var(--lime); box-shadow: 3px 3px 0 var(--ink); }
+    .mini-link:hover,
+    .primary-link:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(340px, 1.08fr);
+      gap: clamp(26px, 5vw, 70px);
+      padding: clamp(64px, 10vw, 118px) 0 52px;
+      align-items: center;
+    }
+
+    .hero-copy { position: relative; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 22px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue-8);
+    }
+    .eyebrow::before {
+      content: "";
+      width: 34px;
+      height: 3px;
+      background: var(--orange);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(52px, 7.2vw, 98px);
+      font-weight: 600;
+      letter-spacing: -0.065em;
+      line-height: 0.88;
+      max-width: 740px;
+    }
+
+    h1 .ink-swash {
+      display: inline-block;
+      color: var(--blue-5);
+      position: relative;
+      white-space: nowrap;
+    }
+
+    h1 .ink-swash::after {
+      content: "";
+      position: absolute;
+      left: 0.02em;
+      right: -0.06em;
+      bottom: -0.08em;
+      height: 0.12em;
+      background: var(--orange);
+      transform: rotate(-1.4deg);
+      opacity: 0.9;
+    }
+
+    .lede {
+      max-width: 600px;
+      margin: 28px 0 0;
+      color: var(--muted);
+      font-size: clamp(17px, 2vw, 21px);
+      line-height: 1.55;
+    }
+
+    .cn-note {
+      margin-top: 14px;
+      color: var(--blue-8);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .lab-ticket {
+      display: inline-grid;
+      grid-template-columns: auto 1fr;
+      gap: 13px;
+      align-items: center;
+      margin-top: 30px;
+      padding: 11px 15px 11px 11px;
+      border: 1px dashed var(--blue-5);
+      background: var(--blue-0);
+      transform: rotate(-1deg);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .lab-ticket strong {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      background: var(--orange);
+      color: white;
+      border-radius: 50%;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .method-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 42px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .method-strip div {
+      padding: 15px 10px 15px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .method-strip div + div { border-left: 1px solid var(--line); padding-left: 14px; }
+    .method-strip strong {
+      display: block;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .calculator {
+      background: var(--white);
+      border: 1px solid var(--ink);
+      box-shadow: var(--shadow), 9px 9px 0 var(--blue-2);
+      position: relative;
+      transform: rotate(0.4deg);
+    }
+
+    .calculator::before {
+      content: "LIVE BENCHMARK";
+      position: absolute;
+      right: 22px;
+      top: -14px;
+      background: var(--orange);
+      color: var(--white);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      transform: rotate(2deg);
+    }
+
+    .calc-head {
+      padding: 25px 26px 20px;
+      border-bottom: 1px solid var(--ink);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--blue-1);
+    }
+    .calc-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 32px;
+      letter-spacing: -0.04em;
+      font-weight: 600;
+    }
+    .calc-head span {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--blue-8);
+      text-align: right;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--line);
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .field {
+      background: var(--white);
+      padding: 16px 18px 17px;
+    }
+    .field.wide { grid-column: 1 / -1; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.025em;
+    }
+    .field label small {
+      color: var(--muted);
+      font-weight: 550;
+      font-size: 10px;
+    }
+
+    .input-wrap {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      border-bottom: 2px solid var(--ink);
+      padding: 0 0 5px;
+    }
+    .input-wrap span {
+      font-family: var(--mono);
+      color: var(--blue-5);
+      font-weight: 700;
+      padding-right: 5px;
+    }
+    .input-wrap input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+      min-width: 0;
+    }
+    .input-wrap:focus-within { border-color: var(--orange); }
+
+    .optional {
+      background: #fffdf7;
+      position: relative;
+    }
+    .optional::after {
+      content: "OPTIONAL";
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      color: var(--orange);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.1em;
+    }
+
+    .results {
+      padding: 23px 24px 25px;
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 12px;
+    }
+    .metric {
+      min-width: 0;
+      padding: 13px 12px;
+      border: 1px solid rgba(255,255,255,0.19);
+      position: relative;
+      overflow: hidden;
+    }
+    .metric:first-child { background: var(--blue-5); border-color: var(--blue-2); }
+    .metric label {
+      display: block;
+      min-height: 30px;
+      color: rgba(255,255,255,0.67);
+      font-size: 9px;
+      line-height: 1.3;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      font-family: var(--mono);
+    }
+    .metric output {
+      display: block;
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: clamp(18px, 2.3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .comparison {
+      margin-top: 14px;
+      padding: 15px;
+      background: rgba(255,255,255,0.07);
+      border-left: 4px solid var(--lime);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .comparison strong {
+      display: block;
+      color: var(--lime);
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .comparison p {
+      margin: 0;
+      color: rgba(255,255,255,0.65);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .comparison output {
+      color: var(--lime);
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .formula {
+      margin-top: 15px;
+      color: rgba(255,255,255,0.5);
+      font-family: var(--mono);
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .below {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: 20px;
+    }
+
+    .proof,
+    .endpoint-card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.72);
+      padding: 20px;
+    }
+    .proof h3,
+    .endpoint-card h3 {
+      margin: 0 0 10px;
+      font-family: var(--display);
+      font-size: 24px;
+      letter-spacing: -0.03em;
+    }
+    .proof p,
+    .endpoint-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .endpoint-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .endpoint-row code {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 11px 12px;
+      background: var(--blue-0);
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .copy-button {
+      border: 1px solid var(--ink);
+      background: var(--white);
+      padding: 0 14px;
+      font-weight: 800;
+      box-shadow: 3px 3px 0 var(--blue-2);
+    }
+    .copy-button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--blue-2); }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-end;
+      margin-top: 52px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    footer strong { color: var(--ink); }
+    .stamp {
+      color: var(--orange);
+      font-family: var(--mono);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      transform: rotate(-2deg);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: reveal 620ms cubic-bezier(.2,.8,.2,1) forwards;
+    }
+    .reveal:nth-child(2) { animation-delay: 80ms; }
+    .calculator.reveal { animation-delay: 160ms; }
+    @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 70px; }
+      .calculator { transform: none; }
+      .below { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 580px) {
+      .shell { width: min(100% - 20px, 1180px); padding-top: 10px; }
+      .topbar { align-items: flex-start; }
+      .top-actions .mini-link { display: none; }
+      .hero { padding-top: 54px; gap: 42px; }
+      h1 { font-size: clamp(48px, 15vw, 70px); }
+      .inputs { grid-template-columns: 1fr; }
+      .field.wide { grid-column: auto; }
+      .result-grid { grid-template-columns: 1fr 1fr; }
+      .metric:first-child { grid-column: 1 / -1; }
+      .method-strip { grid-template-columns: 1fr; }
+      .method-strip div + div { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+      .comparison { grid-template-columns: 1fr; }
+      .endpoint-row { grid-template-columns: 1fr; }
+      .copy-button { min-height: 42px; }
+      footer { display: block; }
+      .stamp { display: inline-block; margin-top: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    @media print {
+      .top-actions, .copy-button { display: none; }
+      body { background: white; }
+      .shell { width: 100%; }
+      .calculator { box-shadow: none; }
+    }
+  </style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "AI Workflow Cost Calculator",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "url": "https://zcl97630815-cpu.github.io/woofapi-openai-compatible-starter/",
+      "publisher": { "@type": "Organization", "name": "WoofAPI", "url": "https://woofapi.com" }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#calculator">Skip to calculator</a>
+  <div class="shell">
+    <header class="topbar reveal">
+      <a class="brand" href="https://woofapi.com" aria-label="WoofAPI home">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span>WoofAPI / LAB</span>
+      </a>
+      <nav class="top-actions" aria-label="Primary">
+        <a class="mini-link" href="https://github.com/zcl97630815-cpu/woofapi-openai-compatible-starter">Source code</a>
+        <a class="primary-link" href="https://woofapi.com">Try WoofAPI ↗</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <section class="hero-copy reveal" aria-labelledby="page-title">
+        <div class="eyebrow">Engineering note / cost lab 01</div>
+        <h1 id="page-title">Stop pricing <span class="ink-swash">one call.</span><br>Price the result.</h1>
+        <p class="lede">Turn your benchmark into cost per successful AI workflow, retry load, and a monthly forecast. Your data—not a marketing token price.</p>
+        <p class="cn-note" lang="zh-CN">用真实压测数据计算“每个成功工作流成本”，而不是只比较单次 API 单价。</p>
+
+        <div class="lab-ticket" aria-label="Method note">
+          <strong>01</strong>
+          <span>Same tasks · Same timeout · Same acceptance criteria</span>
+        </div>
+
+        <div class="method-strip" aria-label="Benchmark method">
+          <div><strong>20–50</strong>real tasks</div>
+          <div><strong>P95</strong>not averages only</div>
+          <div><strong>3–7 days</strong>before production</div>
+        </div>
+      </section>
+
+      <section class="calculator reveal" id="calculator" aria-labelledby="calculator-title">
+        <div class="calc-head">
+          <h2 id="calculator-title">Benchmark sheet</h2>
+          <span>LOCAL CALCULATION<br>NO DATA UPLOAD</span>
+        </div>
+
+        <form id="cost-form" novalidate>
+          <div class="inputs">
+            <div class="field">
+              <label for="model-cost">Model cost <small>模型费用</small></label>
+              <div class="input-wrap"><span>$</span><input id="model-cost" name="modelCost" type="number" min="0" step="0.01" value="18" inputmode="decimal"></div>
+            </div>
+            <div class="field">
+              <label for="tool-cost">Tool cost <small>工具费用</small></label>
+              <div class="input-wrap"><span>$</span><input id="tool-cost" name="toolCost" type="number" min="0" step="0.01" value="2" inputmode="decimal"></div>
+            </div>
+            <div class="field">
+              <label for="attempted">Attempted workflows <small>任务总数</small></label>
+              <div class="input-wrap"><span>#</span><input id="attempted" name="attempted" type="number" min="1" step="1" value="100" inputmode="numeric"></div>
+            </div>
+            <div class="field">
+              <label for="successful">Successful workflows <small>成功任务</small></label>
+              <div class="input-wrap"><span>#</span><input id="successful" name="successful" type="number" min="1" step="1" value="82" inputmode="numeric"></div>
+            </div>
+            <div class="field">
+              <label for="retries">Total retries <small>重试次数</small></label>
+              <div class="input-wrap"><span>#</span><input id="retries" name="retries" type="number" min="0" step="1" value="34" inputmode="numeric"></div>
+            </div>
+            <div class="field">
+              <label for="monthly">Monthly target <small>月成功任务目标</small></label>
+              <div class="input-wrap"><span>#</span><input id="monthly" name="monthly" type="number" min="1" step="100" value="10000" inputmode="numeric"></div>
+            </div>
+            <div class="field wide optional">
+              <label for="alternative">Alternative route model cost <small>同批任务替代线路费用</small></label>
+              <div class="input-wrap"><span>$</span><input id="alternative" name="alternative" type="number" min="0" step="0.01" placeholder="Run the same benchmark" inputmode="decimal"></div>
+            </div>
+          </div>
+        </form>
+
+        <div class="results" aria-live="polite">
+          <div class="result-grid">
+            <div class="metric">
+              <label>Cost / successful workflow</label>
+              <output id="cost-per-success">$0.2439</output>
+            </div>
+            <div class="metric">
+              <label>Success rate</label>
+              <output id="success-rate">82.0%</output>
+            </div>
+            <div class="metric">
+              <label>Monthly forecast</label>
+              <output id="monthly-forecast">$2,439</output>
+            </div>
+            <div class="metric">
+              <label>Retry load</label>
+              <output id="retry-load">0.34×</output>
+            </div>
+            <div class="metric">
+              <label>Cost / attempt</label>
+              <output id="cost-per-attempt">$0.2000</output>
+            </div>
+          </div>
+
+          <div class="comparison" id="comparison">
+            <div>
+              <strong id="comparison-title">ADD AN ALTERNATIVE BENCHMARK</strong>
+              <p id="comparison-copy">Run the same tasks on another route to calculate a defensible difference.</p>
+            </div>
+            <output id="comparison-value">—</output>
+          </div>
+
+          <div class="formula">(model cost + tool cost) ÷ successful workflows · No data leaves this browser.</div>
+        </div>
+      </section>
+    </main>
+
+    <section class="below" aria-label="Next steps">
+      <article class="proof">
+        <h3>Benchmark before migration.</h3>
+        <p>A 200 response proves connectivity—not streaming, JSON output, tool calling, model mapping, or production reliability. The starter repository includes Python, Node.js, and a compatibility issue template.</p>
+      </article>
+      <article class="endpoint-card">
+        <h3>OpenAI-compatible base URL</h3>
+        <p>Start with a non-critical workflow. Keep API keys in environment variables and never publish them in screenshots or repositories.</p>
+        <div class="endpoint-row">
+          <code id="endpoint">https://api.woofapi.com/v1</code>
+          <button class="copy-button" type="button" id="copy-endpoint">Copy</button>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      <div><strong>Disclosure:</strong> This free tool is maintained for WoofAPI users. Selected GPT routes can be up to about 95% lower in specific official input-price comparisons. Pricing varies by model, input/output billing, and live route. Your benchmark is the final source of truth.</div>
+      <div class="stamp">WOOF / VERIFIED BY YOUR DATA</div>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.querySelector('#cost-form');
+    const fields = {
+      modelCost: document.querySelector('#model-cost'),
+      toolCost: document.querySelector('#tool-cost'),
+      attempted: document.querySelector('#attempted'),
+      successful: document.querySelector('#successful'),
+      retries: document.querySelector('#retries'),
+      monthly: document.querySelector('#monthly'),
+      alternative: document.querySelector('#alternative')
+    };
+
+    const outputs = {
+      costPerSuccess: document.querySelector('#cost-per-success'),
+      successRate: document.querySelector('#success-rate'),
+      monthlyForecast: document.querySelector('#monthly-forecast'),
+      retryLoad: document.querySelector('#retry-load'),
+      costPerAttempt: document.querySelector('#cost-per-attempt'),
+      comparison: document.querySelector('#comparison-value'),
+      comparisonTitle: document.querySelector('#comparison-title'),
+      comparisonCopy: document.querySelector('#comparison-copy')
+    };
+
+    const asNumber = (field, fallback = 0) => {
+      const value = Number.parseFloat(field.value);
+      return Number.isFinite(value) ? value : fallback;
+    };
+
+    const money = (value, digits = 2) => new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    }).format(value);
+
+    function calculate() {
+      const modelCost = Math.max(0, asNumber(fields.modelCost));
+      const toolCost = Math.max(0, asNumber(fields.toolCost));
+      const attempted = Math.max(1, Math.round(asNumber(fields.attempted, 1)));
+      const successful = Math.min(attempted, Math.max(1, Math.round(asNumber(fields.successful, 1))));
+      const retries = Math.max(0, Math.round(asNumber(fields.retries)));
+      const monthly = Math.max(1, Math.round(asNumber(fields.monthly, 1)));
+      const alternativeRaw = fields.alternative.value.trim();
+      const alternative = Math.max(0, asNumber(fields.alternative));
+      const total = modelCost + toolCost;
+      const costPerSuccess = total / successful;
+      const costPerAttempt = total / attempted;
+      const successRate = successful / attempted;
+      const retryLoad = retries / attempted;
+
+      outputs.costPerSuccess.value = money(costPerSuccess, 4);
+      outputs.successRate.value = `${(successRate * 100).toFixed(1)}%`;
+      outputs.monthlyForecast.value = money(costPerSuccess * monthly, 0);
+      outputs.retryLoad.value = `${retryLoad.toFixed(2)}×`;
+      outputs.costPerAttempt.value = money(costPerAttempt, 4);
+
+      if (alternativeRaw !== '') {
+        const alternativePerSuccess = (alternative + toolCost) / successful;
+        const difference = costPerSuccess === 0 ? 0 : (costPerSuccess - alternativePerSuccess) / costPerSuccess;
+        const percent = Math.abs(difference * 100).toFixed(1);
+        outputs.comparison.value = `${difference >= 0 ? '−' : '+'}${percent}%`;
+        outputs.comparisonTitle.textContent = difference >= 0 ? 'ALTERNATIVE COSTS LESS' : 'ALTERNATIVE COSTS MORE';
+        outputs.comparisonCopy.textContent = `${money(alternativePerSuccess, 4)} per successful workflow using the same success count and tool cost.`;
+      } else {
+        outputs.comparison.value = '—';
+        outputs.comparisonTitle.textContent = 'ADD AN ALTERNATIVE BENCHMARK';
+        outputs.comparisonCopy.textContent = 'Run the same tasks on another route to calculate a defensible difference.';
+      }
+    }
+
+    form.addEventListener('input', calculate);
+    calculate();
+
+    const copyButton = document.querySelector('#copy-endpoint');
+    copyButton.addEventListener('click', async () => {
+      const endpoint = document.querySelector('#endpoint').textContent;
+      try {
+        await navigator.clipboard.writeText(endpoint);
+        copyButton.textContent = 'Copied';
+        setTimeout(() => { copyButton.textContent = 'Copy'; }, 1500);
+      } catch {
+        copyButton.textContent = 'Select & copy';
+      }
+    });
+  </script>
+</body>
+</html>
+
