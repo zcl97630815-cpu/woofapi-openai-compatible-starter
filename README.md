@@ -8,6 +8,14 @@ Use the free browser tool: https://zcl97630815-cpu.github.io/woofapi-openai-comp
 
 It calculates success rate, retry load, cost per successful workflow, monthly forecast, and an optional same-benchmark route comparison. All calculations run locally in the browser.
 
+## Migration guide and community
+
+- 30-minute production migration guide: https://zcl97630815-cpu.github.io/woofapi-openai-compatible-starter/openai-compatible-api-migration.html
+- Stable release: https://github.com/zcl97630815-cpu/woofapi-openai-compatible-starter/releases/tag/v1.0.0
+- Benchmark discussion: https://github.com/zcl97630815-cpu/woofapi-openai-compatible-starter/discussions/1
+
+The discussion is open for compatibility reports, retry behavior, P95 data, and workflow-cost comparisons. Do not post API keys, private prompts, or customer data.
+
 ## Why this repository exists
 
 A successful test prompt proves connectivity, not production readiness. Before moving a Dify, RAG, or AI-agent workflow, test:
