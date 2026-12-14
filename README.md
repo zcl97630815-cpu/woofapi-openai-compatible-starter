@@ -15,9 +15,10 @@ Production-ready Python, Node.js, and **n8n multi-model failover templates**, pl
 
 WoofAPI is backed by enterprise cloud-channel volume procurement (including Volcengine and multi-cloud wholesale capacity) and already powers production AI workflows for cross-border commerce and software teams:
 
-- **1 OpenAI-compatible key** across GPT, Claude, Gemini, and open-weight routes — zero SDK rewrites when models retire or hit `429`/`503`.
-- **Quota-capped sub-keys per IDE / project**: never expose uncapped master credit-card keys in local `.env` files ([read the local dev key security checklist](guides/capped-key-dev-security.md)).
-- **Transparent live observability**: check live route health before deploying at [woofapi.com/service-monitor](https://woofapi.com/service-monitor/).
+- **Security First (Quota-Capped Sub-Keys)**: Issue isolated, spend-capped sub-keys per IDE or project with 1-click revoke — never expose uncapped master credit-card keys in local `.env` files ([read the local dev key security checklist](guides/capped-key-dev-security.md)).
+- **Cost-Effective Multi-Model Routing**: 1 OpenAI-compatible endpoint (`https://api.woofapi.com/v1`) across GPT, Claude, Gemini, and open-weight models — zero SDK rewrites when models retire or hit `429`/`503`. Selected routes can be up to about 95% below the corresponding official input price in specific comparisons (actual savings vary by model, route, and input/output mix).
+- **Pure Pay-As-You-Go · Starting from $1 Minimum Top-Up**: No monthly subscription lock-in or seat minimums — start benchmarking real production requests from just **$1 minimum top-up**.
+- **Transparent Live Observability**: Check live route health before deploying at [woofapi.com/service-monitor](https://woofapi.com/service-monitor/).
 
 ---
 
