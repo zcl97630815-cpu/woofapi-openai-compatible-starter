@@ -1,94 +1,74 @@
-# WoofAPI OpenAI-Compatible Starter
+# WoofAPI OpenAI-Compatible Starter (Cursor, Cline, Roo Code & n8n Failover Kit)
 
-Minimal Python and Node.js examples for testing an OpenAI-compatible endpoint, plus a small workflow-cost calculator.
+Production-ready Python, Node.js, and **n8n multi-model failover templates**, plus 60-second setup guides for **Cursor, Cline, Roo Code, Cherry Studio, LobeChat & Dify**, local key-isolation security checklists, and a browser workflow-cost calculator.
 
-## Live workflow-cost calculator
+- **Website**: https://woofapi.com
+- **API Base URL**: `https://api.woofapi.com/v1`
+- **Public Live Status Monitor**: https://woofapi.com/service-monitor/
+- **Infinite Canvas Studio**: https://studio.woofapi.com
+- **Referral & Partner Program**: https://woofapi.com/referral
+- **Discord**: https://discord.gg/H2QCew8ETW | **Telegram**: https://t.me/woofapi
 
-Use the free browser tool: https://zcl97630815-cpu.github.io/woofapi-openai-compatible-starter/
+---
 
-It calculates success rate, retry load, cost per successful workflow, monthly forecast, and an optional same-benchmark route comparison. All calculations run locally in the browser.
+## Why Small AI Teams Use One Unified Gateway
 
-## Migration guide and community
+WoofAPI is backed by enterprise cloud-channel volume procurement (including Volcengine and multi-cloud wholesale capacity) and already powers production AI workflows for cross-border commerce and software teams:
 
-- 30-minute production migration guide: https://zcl97630815-cpu.github.io/woofapi-openai-compatible-starter/openai-compatible-api-migration.html
-- Stable release: https://github.com/zcl97630815-cpu/woofapi-openai-compatible-starter/releases/tag/v1.0.0
-- Benchmark discussion: https://github.com/zcl97630815-cpu/woofapi-openai-compatible-starter/discussions/1
+- **1 OpenAI-compatible key** across GPT, Claude, Gemini, and open-weight routes — zero SDK rewrites when models retire or hit `429`/`503`.
+- **Quota-capped sub-keys per IDE / project**: never expose uncapped master credit-card keys in local `.env` files ([read the local dev key security checklist](guides/capped-key-dev-security.md)).
+- **Transparent live observability**: check live route health before deploying at [woofapi.com/service-monitor](https://woofapi.com/service-monitor/).
 
-The discussion is open for compatibility reports, retry behavior, P95 data, and workflow-cost comparisons. Do not post API keys, private prompts, or customer data.
+---
 
-## Why this repository exists
+## What's Inside
 
-A successful test prompt proves connectivity, not production readiness. Before moving a Dify, RAG, or AI-agent workflow, test:
+| Asset | Purpose | Link |
+|---|---|---|
+| **n8n Multi-Model Failover Template** | Ready-to-import JSON workflow that auto-swaps models on `429`/`503` | [`templates/n8n-multi-model-failover-agent.json`](templates/n8n-multi-model-failover-agent.json) |
+| **IDE & Agent 60-Second Setup Guide** | Cursor, Cline, Roo Code, n8n, Dify, Cherry Studio & LobeChat | [`guides/cursor-cline-roocode-setup.md`](guides/cursor-cline-roocode-setup.md) |
+| **Local Dev Key Security Checklist** | Hard-capped sub-keys to limit blast radius (e.g., exposed dev servers / CVE-2026-140097) | [`guides/capped-key-dev-security.md`](guides/capped-key-dev-security.md) |
+| **Live Browser Cost Calculator** | Measure real cost per successful workflow (including retries) | https://zcl97630815-cpu.github.io/woofapi-openai-compatible-starter/ |
+| **30-Minute Migration Checklist** | Streaming, tool calls, 429 retries, P95 latency & rollout steps | https://zcl97630815-cpu.github.io/woofapi-openai-compatible-starter/openai-compatible-api-migration.html |
+| **Python & Node.js Starters** | Minimal runnable OpenAI SDK examples | [`python/chat.py`](python/chat.py) · [`node/chat.mjs`](node/chat.mjs) |
 
-- streaming and finish reasons;
-- JSON output and tool/function calling;
-- model-name mappings;
-- 401, 404, 429, timeout, and retry handling;
-- success rate, P95 latency, and cost per successful workflow.
+---
 
-## API endpoint
-
-```text
-https://api.woofapi.com/v1
-```
+## Quick Start (Python / Node.js)
 
 Never commit API keys. All examples read keys from environment variables.
 
-## Python quick start
-
+### Python
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
-export WOOFAPI_API_KEY="your-key"
+export WOOFAPI_API_KEY="your-capped-sub-key"
 export WOOFAPI_MODEL="your-model-name"
 python python/chat.py
 ```
 
-PowerShell:
-
-```powershell
-$env:WOOFAPI_API_KEY="your-key"
-$env:WOOFAPI_MODEL="your-model-name"
-python python/chat.py
-```
-
-## Node.js quick start
-
+### Node.js
 ```bash
 npm install
-export WOOFAPI_API_KEY="your-key"
+export WOOFAPI_API_KEY="your-capped-sub-key"
 export WOOFAPI_MODEL="your-model-name"
 npm run chat
 ```
 
-## Calculate workflow cost
-
+### Calculate Real Cost Per Successful Workflow
 ```bash
 python tools/workflow_cost.py --total-cost 18 --successful 82 --attempted 100 --retries 34
 ```
 
-Example output:
+---
 
-```text
-Success rate: 82.00%
-Cost per successful workflow: 0.2195
-Retries per attempted workflow: 0.3400
-```
+## Pricing Note
 
-## Pricing note
+Selected routes can be up to about 95% below the corresponding official input price in specific comparisons. Actual savings vary by model, route, and input/output mix. Always check current rates and benchmark a representative non-critical workflow before migrating production.
 
-Selected WoofAPI GPT routes can be up to about 95% lower in specific official input-price comparisons. Pricing varies by model, input/output billing, and live route. Check the current pricing page and benchmark your own workload before production.
+## Disclosure & License
 
-- Website: https://woofapi.com
-- API base URL: https://api.woofapi.com/v1
-
-## Disclosure
-
-This starter is maintained for WoofAPI users and examples.
-
-## License
-
-MIT
+Maintained by the WoofAPI team (`support@woofapi.com`) for developers evaluating OpenAI-compatible multi-model routing. Released under the **MIT License**.
