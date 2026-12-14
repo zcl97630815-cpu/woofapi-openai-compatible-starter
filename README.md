@@ -29,6 +29,7 @@ WoofAPI is backed by enterprise cloud-channel volume procurement (including Volc
 | **n8n Multi-Model Failover Template** | Ready-to-import JSON workflow that auto-swaps models on `429`/`503` | [`templates/n8n-multi-model-failover-agent.json`](templates/n8n-multi-model-failover-agent.json) |
 | **IDE & Agent 60-Second Setup Guide** | Cursor, Cline, Roo Code, n8n, Dify, Cherry Studio & LobeChat | [`guides/cursor-cline-roocode-setup.md`](guides/cursor-cline-roocode-setup.md) |
 | **Local Dev Key Security Checklist** | Hard-capped sub-keys to limit blast radius (e.g., exposed dev servers / CVE-2026-140097) | [`guides/capped-key-dev-security.md`](guides/capped-key-dev-security.md) |
+| **1-Click White-Label AI Gateway Guide** | Launch your own branded multi-model API sub-site for agency clients & communities | [`guides/white-label-ai-gateway-for-agencies.md`](guides/white-label-ai-gateway-for-agencies.md) |
 | **Live Browser Cost Calculator** | Measure real cost per successful workflow (including retries) | https://zcl97630815-cpu.github.io/woofapi-openai-compatible-starter/ |
 | **30-Minute Migration Checklist** | Streaming, tool calls, 429 retries, P95 latency & rollout steps | https://zcl97630815-cpu.github.io/woofapi-openai-compatible-starter/openai-compatible-api-migration.html |
 | **Python & Node.js Starters** | Minimal runnable OpenAI SDK examples | [`python/chat.py`](python/chat.py) · [`node/chat.mjs`](node/chat.mjs) |
